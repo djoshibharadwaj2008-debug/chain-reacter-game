@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chain Reactor - Strategy Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Game Mode Selection -->
+        <div id="mode-selector" class="mode-selector">
+            <div class="mode-selector-content">
+                <h2>⚡ Chain Reactor</h2>
+                <p>Select Game Mode</p>
+                
+                <div class="mode-buttons">
+                    <button class="mode-btn" id="2player-pvp">
+                        <span class="mode-icon">👥</span>
+                        <span class="mode-title">2 Player PvP</span>
+                        <span class="mode-desc">Play against another player</span>
+                    </button>
+                    
+                    <button class="mode-btn" id="ai-mode">
+                        <span class="mode-icon">🤖</span>
+                        <span class="mode-title">AI Opponent</span>
+                        <span class="mode-desc">Play against the computer</span>
+                    </button>
+                    
+                    <button class="mode-btn" id="multiplayer-mode">
+                        <span class="mode-icon">🎮</span>
+                        <span class="mode-title">3-4 Player</span>
+                        <span class="mode-desc">Free for all battle royale</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Difficulty Selector -->
+        <div id="difficulty-selector" class="difficulty-selector" style="display:none;">
+            <div class="difficulty-content">
+                <h3>Choose AI Difficulty</h3>
+                
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn" id="difficulty-easy">
+                        <span class="difficulty-level">Easy</span>
+                        <span class="difficulty-desc">Computer makes random moves</span>
+                    </button>
+                    
+                    <button class="difficulty-btn" id="difficulty-medium">
+                        <span class="difficulty-level">Medium</span>
+                        <span class="difficulty-desc">Strategic opponent (Recommended)</span>
+                    </button>
+                    
+                    <button class="difficulty-btn" id="difficulty-hard">
+                        <span class="difficulty-level">Hard</span>
+                        <span class="difficulty-desc">Optimal play with lookahead</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Count Selector for Multiplayer -->
+        <div id="player-count-selector" class="player-count-selector" style="display:none;">
+            <div class="player-count-content">
+                <h3>Choose Number of Players</h3>
+                
+                <div class="player-count-buttons">
+                    <button class="player-count-btn" id="player-count-3">3 Players</button>
+                    <button class="player-count-btn" id="player-count-4">4 Players</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="header" id="game-header" style="display:none;">
+            <h1>⚡ Chain Reactor</h1>
+            <p class="subtitle">Master the Chain Reaction</p>
+        </header>
+
+        <!-- Game Info Panel -->
+        <div class="game-info" id="game-info" style="display:none;">
+            <div class="info-section" id="player-cards-container">
+                <!-- Player cards will be dynamically generated -->
+            </div>
+
+            <div class="game-timer-section">
+                <div class="game-timer">
+                    <span class="timer-label">Game Timer:</span>
+                    <span class="timer-value" id="game-timer">5:00</span>
+                </div>
+                <div class="controls">
+                    <button id="pause-btn" class="btn btn-control">⏸ Pause</button>
+                    <button id="resume-btn" class="btn btn-control" style="display:none;">▶ Resume</button>
+                    <button id="reset-btn" class="btn btn-control">🔄 Reset</button>
+                    <button id="menu-btn" class="btn btn-control">🏠 Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Power-Ups Panel -->
+        <div id="powerups-panel" class="powerups-panel" style="display:none;">
+            <h3>🎁 Power-Ups</h3>
+            <div id="player-powerups-container" class="player-powerups-container">
+                <!-- Power-ups will be displayed here -->
+            </div>
+            <div id="board-powerups" class="board-powerups-display">
+                <!-- Power-up spawns on board will be shown here -->
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="game-area" id="game-area" style="display:none;">
+            <div id="game-board" class="game-board"></div>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="status-message" class="status-message"></div>
+
+        <!-- Move History (for Hacker mode) -->
+        <div id="move-history-container" class="move-history-hidden">
+            <h3>Move History</h3>
+            <div id="move-history" class="move-history"></div>
+        </div>
+    </div>
+
+    <script src="state_manager.js"></script>
+    <script src="ai_bot.js"></script>
+    <script src="power_ups.js"></script>
+    <script src="game_engine.js"></script>
+    <script src="ui_controller.js"></script>
+    <script src="event_handler.js"></script>
+    <script>
+        // Game instance
+        let gameInstance = null;
+
+        // Mode selector handlers
+        document.addEventListener('DOMContentLoaded', () => {
+            const mode2pvp = document.getElementById('2player-pvp');
+            const modeAI = document.getElementById('ai-mode');
+            const modeMultiplayer = document.getElementById('multiplayer-mode');
+
+            mode2pvp.addEventListener('click', () => {
+                startGame(2, {});
+            });
+
+            modeAI.addEventListener('click', () => {
+                document.getElementById('mode-selector').style.display = 'none';
+                document.getElementById('difficulty-selector').style.display = 'flex';
+            });
+
+            modeMultiplayer.addEventListener('click', () => {
+                document.getElementById('mode-selector').style.display = 'none';
+                document.getElementById('player-count-selector').style.display = 'flex';
+            });
+
+            // Difficulty selectors
+            document.getElementById('difficulty-easy').addEventListener('click', () => {
+                startGame(2, { 2: 'easy' });
+            });
+
+            document.getElementById('difficulty-medium').addEventListener('click', () => {
+                startGame(2, { 2: 'medium' });
+            });
+
+            document.getElementById('difficulty-hard').addEventListener('click', () => {
+                startGame(2, { 2: 'hard' });
+            });
+
+            // Player count selectors
+            document.getElementById('player-count-3').addEventListener('click', () => {
+                startGame(3, {});
+            });
+
+            document.getElementById('player-count-4').addEventListener('click', () => {
+                startGame(4, {});
+            });
+
+            // Menu button
+            document.getElementById('menu-btn').addEventListener('click', () => {
+                returnToMenu();
+            });
+        });
+
+        /**
+         * Start the game with configuration
+         */
+        function startGame(numPlayers, aiConfig) {
+            // Hide selectors
+            document.getElementById('mode-selector').style.display = 'none';
+            document.getElementById('difficulty-selector').style.display = 'none';
+            document.getElementById('player-count-selector').style.display = 'none';
+
+            // Show game UI
+            document.getElementById('game-header').style.display = 'block';
+            document.getElementById('game-info').style.display = 'grid';
+            document.getElementById('game-area').style.display = 'flex';
+
+            // Create game instance
+            gameInstance = new ChainReactor(numPlayers, aiConfig);
+            gameInstance.initialize();
+        }
+
+        /**
+         * Return to main menu
+         */
+        function returnToMenu() {
+            // Hide game UI
+            document.getElementById('game-header').style.display = 'none';
+            document.getElementById('game-info').style.display = 'none';
+            document.getElementById('game-area').style.display = 'none';
+
+            // Show mode selector
+            document.getElementById('mode-selector').style.display = 'flex';
+            document.getElementById('difficulty-selector').style.display = 'none';
+            document.getElementById('player-count-selector').style.display = 'none';
+            document.getElementById('status-message').textContent = '';
+            
+            // Reset game instance
+            gameInstance = null;
+        }
+    </script>
+</body>
+</html>
+
